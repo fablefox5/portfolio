@@ -1,0 +1,8 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+src/styles/tokens.css
+design-system/tokens.json
+package-lock.json

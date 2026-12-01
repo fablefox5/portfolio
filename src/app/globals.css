@@ -1,0 +1,364 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+ * Tailwind theme, backed by the design system tokens in styles/tokens.css.
+ * The default palette, type scale, radii, shadows and breakpoints are
+ * cleared so only token-backed classes exist (bg-bg, text-ink, text-h2, md:…).
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --breakpoint-*: initial;
+  --container-*: initial;
+  --font-*: initial;
+  --ease-*: initial;
+
+  /* Breakpoints: bp-sm, bp-md, bp-lg */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 720px;
+  --breakpoint-lg: 1024px;
+
+  /* Spacing: Tailwind's 4px step matches space-1 … space-24 (p-4 = space-4 = 16px). */
+  --spacing: 4px;
+
+  /* Widths */
+  --container-page: 1120px;
+  --container-panel: 860px;
+  --container-prose: 68ch;
+
+  /* Type styles */
+  --text-display: 56px;
+  --text-display--line-height: 60px;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 650;
+  --text-display-mobile: 40px;
+  --text-display-mobile--line-height: 44px;
+  --text-display-mobile--letter-spacing: -0.03em;
+  --text-display-mobile--font-weight: 650;
+  --text-h1: 40px;
+  --text-h1--line-height: 48px;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 600;
+  --text-h1-mobile: 32px;
+  --text-h1-mobile--line-height: 40px;
+  --text-h1-mobile--letter-spacing: -0.02em;
+  --text-h1-mobile--font-weight: 600;
+  --text-h2: 28px;
+  --text-h2--line-height: 36px;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 600;
+  --text-h2-mobile: 24px;
+  --text-h2-mobile--line-height: 32px;
+  --text-h2-mobile--letter-spacing: -0.015em;
+  --text-h2-mobile--font-weight: 600;
+  --text-h3: 20px;
+  --text-h3--line-height: 28px;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-title-sm: 17px;
+  --text-title-sm--line-height: 26px;
+  --text-title-sm--letter-spacing: -0.01em;
+  --text-title-sm--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 30px;
+  --text-body-lg-mobile: 17px;
+  --text-body-lg-mobile--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-ui: 15px;
+  --text-ui--line-height: 22px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 22px;
+  --text-caption: 13px;
+  --text-caption--line-height: 20px;
+  --text-label: 15px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 550;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 500;
+  --text-tag: 12px;
+  --text-tag--line-height: 18px;
+  --text-tag--font-weight: 450;
+  --text-code: 14px;
+  --text-code--line-height: 22px;
+
+  --font-weight-normal: 400;
+  --font-weight-tag: 450;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-label: 550;
+  --font-weight-wordmark: 650;
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-cat-lang: var(--cat-lang);
+  --color-cat-front: var(--cat-front);
+  --color-cat-back: var(--cat-back);
+  --color-cat-test: var(--cat-test);
+  --color-cat-ai: var(--cat-ai);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-focus-ring: var(--focus-ring);
+  --color-overlay: var(--overlay);
+  --color-pattern: var(--pattern);
+  --color-link: var(--link);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Inter's large optical size for headings */
+@utility opsz-28 {
+  font-variation-settings: "opsz" 28;
+}
+@utility opsz-32 {
+  font-variation-settings: "opsz" 32;
+}
+
+/* Motion durations as utilities: duration-fast, duration-base … */
+@utility duration-instant {
+  transition-duration: var(--duration-instant);
+}
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-height) + var(--space-2));
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  a {
+    color: var(--link);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    color: var(--accent-hover);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+}
+
+/* ---------- motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes from-right {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes from-left {
+  from {
+    opacity: 0;
+    translate: -16px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Hero on load: children rise in one after another, 60ms apart. */
+.hero-in > * {
+  animation: rise var(--duration-slow) var(--ease-out) both;
+}
+.hero-in > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.hero-in > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.hero-in > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.hero-in > :nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+
+/*
+ * Section reveal. Content is visible in the HTML; it is only hidden once
+ * JavaScript has run (html.js) and the section hasn't entered view yet.
+ */
+.js [data-reveal]:not([data-in]) > *,
+.js [data-reveal]:not([data-in]) [data-stagger] > * {
+  opacity: 0;
+}
+.js [data-reveal] > [data-stagger] {
+  opacity: 1;
+}
+[data-reveal][data-in] > :not([data-stagger]),
+[data-reveal][data-in] [data-stagger] > * {
+  animation: rise var(--duration-slow) var(--ease-out) both;
+}
+[data-reveal][data-in] > :nth-child(2),
+[data-reveal][data-in] [data-stagger] > :nth-child(2) {
+  animation-delay: 60ms;
+}
+[data-reveal][data-in] > :nth-child(3),
+[data-reveal][data-in] [data-stagger] > :nth-child(3) {
+  animation-delay: 120ms;
+}
+[data-reveal][data-in] > :nth-child(4),
+[data-reveal][data-in] [data-stagger] > :nth-child(4) {
+  animation-delay: 180ms;
+}
+[data-reveal][data-in] > :nth-child(n + 5),
+[data-reveal][data-in] [data-stagger] > :nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+
+/* Arrow and download icons nudge on hover of their link or button. */
+.nudge-arrow,
+.nudge-down {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+a:hover > .nudge-arrow,
+button:hover > .nudge-arrow {
+  transform: translate(2px, -2px);
+}
+a:hover > .nudge-down,
+button:hover > .nudge-down {
+  transform: translateY(2px);
+}
+
+/* Background dot grid */
+.dot-grid {
+  background-image: radial-gradient(circle, var(--pattern) 1px, transparent 1.6px);
+  background-size: var(--space-6) var(--space-6);
+}
+.dot-grid-top {
+  mask-image: radial-gradient(ellipse 55% 65% at 82% 28%, #000 0%, transparent 72%);
+}
+.dot-grid-bottom {
+  mask-image: radial-gradient(ellipse 50% 60% at 12% 85%, #000 0%, transparent 72%);
+}
+
+/* Theme crossfade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .js [data-reveal]:not([data-in]) > *,
+  .js [data-reveal]:not([data-in]) [data-stagger] > * {
+    opacity: 1;
+  }
+  .nudge-arrow,
+  .nudge-down,
+  a:hover > .nudge-arrow,
+  button:hover > .nudge-arrow,
+  a:hover > .nudge-down,
+  button:hover > .nudge-down {
+    transform: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

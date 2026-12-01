@@ -1,0 +1,87 @@
+/* Generated from design-system/tokens.json by scripts/build-tokens.mjs. Do not edit by hand. */
+:root,
+[data-theme="dark"] {
+  --bg: #161311;
+  --surface: #1d1916;
+  --surface-raised: #262119;
+  --line: #3a332c;
+  --line-strong: #7d7063;
+  --ink: #f3ece4;
+  --ink-muted: #b9ab9c;
+  --accent: #eb9a5e;
+  --accent-hover: #f3b07e;
+  --on-accent: #1b140f;
+  --accent-soft: #3b2619;
+  --cat-lang: #93b6e0;
+  --cat-front: #72c2b6;
+  --cat-back: #b9a5e6;
+  --cat-test: #e6a0b6;
+  --cat-ai: var(--accent);
+  --success: #86c896;
+  --success-soft: #1b2e20;
+  --focus-ring: #f5b98a;
+  --overlay: rgba(10, 8, 7, 0.64);
+  --pattern: #5a4f45;
+  --link: var(--accent);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+[data-theme="light"] {
+  --bg: #faf6f0;
+  --surface: #f3ece3;
+  --surface-raised: #fffdf9;
+  --line: #e2d6c7;
+  --line-strong: #8c7a67;
+  --ink: #221b15;
+  --ink-muted: #655748;
+  --accent: #a84813;
+  --accent-hover: #913e0f;
+  --on-accent: #ffffff;
+  --accent-soft: #fae9dc;
+  --cat-lang: #2d5785;
+  --cat-front: #1c6259;
+  --cat-back: #57429a;
+  --cat-test: #8f3152;
+  --cat-ai: var(--accent);
+  --success: #2c6a39;
+  --success-soft: #e2efe1;
+  --focus-ring: #a84813;
+  --overlay: rgba(34, 27, 21, 0.36);
+  --pattern: #cbbba6;
+  --link: var(--accent);
+  --shadow-sm: 0 1px 2px rgba(34, 27, 21, 0.06);
+  --shadow-md: 0 10px 28px rgba(34, 27, 21, 0.1);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --container-max: 1120px;
+  --prose-max: 68ch;
+  --nav-height: 64px;
+  --tap-target: 44px;
+  --panel-max: 860px;
+  --z-header: 40;
+  --z-menu: 50;
+  --bp-sm: 480px;
+  --bp-md: 720px;
+  --bp-lg: 1024px;
+}
