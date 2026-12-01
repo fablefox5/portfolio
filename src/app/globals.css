@@ -310,6 +310,10 @@ button:hover > .nudge-down {
   background-image: radial-gradient(circle, var(--pattern) 1px, transparent 1.6px);
   background-size: var(--space-6) var(--space-6);
 }
+.dot-grid[data-glow] {
+  /* The shader canvas inside draws the dots instead (see DotGrid). */
+  background-image: none;
+}
 .dot-grid-top {
   mask-image: radial-gradient(ellipse 55% 65% at 82% 28%, #000 0%, transparent 72%);
 }

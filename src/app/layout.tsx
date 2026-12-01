@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ConsoleGreeting } from "@/components/ConsoleGreeting";
 import { DotGrid } from "@/components/DotGrid";
-import { GlowField } from "@/components/GlowField";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -60,7 +59,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </a>
           <div className="relative min-h-screen overflow-x-clip">
             <DotGrid position="top" />
-            <GlowField />
             <SiteHeader />
             <div className="relative z-1">{children}</div>
             <div className="relative z-1">
