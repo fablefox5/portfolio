@@ -17,12 +17,13 @@ const navLink =
 const sheetLink =
   "flex min-h-11 items-center rounded-md px-4 text-label text-ink no-underline hover:bg-surface hover:text-ink aria-[current]:bg-accent-soft aria-[current]:text-accent";
 
-/** The sticky top bar: wordmark, section links, Resume, theme toggle and (below md) a menu. */
-export function SiteHeader() {
+/** The sticky top bar: wordmark, section links (plus Articles once published), Resume, theme toggle and (below md) a menu. */
+export function SiteHeader({ showArticles }: { showArticles: boolean }) {
   const pathname = usePathname();
   const onHome = pathname === "/";
+  const items = nav.filter((n) => n.id !== "articles" || showArticles);
   const active = useActiveSection(
-    nav.map((n) => n.id),
+    items.filter((n) => !n.page).map((n) => n.id),
     onHome,
   );
   const [scrolled, setScrolled] = useState(false);
@@ -42,7 +43,11 @@ export function SiteHeader() {
     setOpen(false);
   }
 
-  const links = nav.map((n) => {
+  const links = items.map((n) => {
+    if (n.page) {
+      const current = pathname === `/${n.id}` || pathname.startsWith(`/${n.id}/`);
+      return { ...n, href: `/${n.id}`, current: current ? ("page" as const) : undefined };
+    }
     const current = onHome ? active === n.id : pathname.startsWith(`/${n.id}`);
     return {
       ...n,

@@ -5,6 +5,7 @@ import { CopyEmail } from "@/components/CopyEmail";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { Hero } from "@/components/Hero";
 import { Icon } from "@/components/Icon";
+import { LatestWriting } from "@/components/LatestWriting";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -45,6 +46,8 @@ export default function Home() {
           ))}
         </div>
       </Reveal>
+
+      {site.showLatestWriting && <LatestWriting className={divided} />}
 
       <Reveal as="section" id="skills" aria-labelledby="skills-title" className={divided}>
         <SectionHeader id="skills-title" title="Skills" />
