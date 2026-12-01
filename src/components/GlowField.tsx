@@ -31,9 +31,39 @@ type Orb = {
 };
 
 const ORBS: Orb[] = [
-  { cx: 0.72, cy: 0.3, ax: 0.26, ay: 0.22, sx: [0.051, 0.023], sy: [0.043, 0.017], px: [0.3, 2.1], py: [1.2, 4.0], size: 1 },
-  { cx: 0.25, cy: 0.7, ax: 0.22, ay: 0.24, sx: [0.037, 0.019], sy: [0.047, 0.029], px: [2.4, 0.7], py: [5.1, 1.9], size: 0.85 },
-  { cx: 0.5, cy: 0.45, ax: 0.38, ay: 0.3, sx: [0.029, 0.041], sy: [0.033, 0.021], px: [4.2, 3.3], py: [0.4, 2.8], size: 0.7 },
+  {
+    cx: 0.72,
+    cy: 0.3,
+    ax: 0.26,
+    ay: 0.22,
+    sx: [0.051, 0.023],
+    sy: [0.043, 0.017],
+    px: [0.3, 2.1],
+    py: [1.2, 4.0],
+    size: 1,
+  },
+  {
+    cx: 0.25,
+    cy: 0.7,
+    ax: 0.22,
+    ay: 0.24,
+    sx: [0.037, 0.019],
+    sy: [0.047, 0.029],
+    px: [2.4, 0.7],
+    py: [5.1, 1.9],
+    size: 0.85,
+  },
+  {
+    cx: 0.5,
+    cy: 0.45,
+    ax: 0.38,
+    ay: 0.3,
+    sx: [0.029, 0.041],
+    sy: [0.033, 0.021],
+    px: [4.2, 3.3],
+    py: [0.4, 2.8],
+    size: 0.7,
+  },
 ];
 
 const MAX_DPR = 1.5;
@@ -110,8 +140,10 @@ export function GlowField() {
 
       // Orb positions in viewport pixels.
       const pos = orbs.map((o) => {
-        const x = o.cx + o.ax * (0.7 * Math.sin(time * o.sx[0] + o.px[0]) + 0.3 * Math.sin(time * o.sx[1] + o.px[1]));
-        const y = o.cy + o.ay * (0.7 * Math.sin(time * o.sy[0] + o.py[0]) + 0.3 * Math.sin(time * o.sy[1] + o.py[1]));
+        const x =
+          o.cx + o.ax * (0.7 * Math.sin(time * o.sx[0] + o.px[0]) + 0.3 * Math.sin(time * o.sx[1] + o.px[1]));
+        const y =
+          o.cy + o.ay * (0.7 * Math.sin(time * o.sy[0] + o.py[0]) + 0.3 * Math.sin(time * o.sy[1] + o.py[1]));
         return { x: x * width, y: y * height, r: base * o.size };
       });
 
@@ -221,7 +253,10 @@ export function GlowField() {
     start();
 
     const themeObserver = new MutationObserver(onThemeChange);
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "class"],
+    });
     const schemeQuery = matchMedia("(prefers-color-scheme: dark)");
     schemeQuery.addEventListener("change", onThemeChange);
     reduceQuery.addEventListener("change", start);
@@ -240,5 +275,7 @@ export function GlowField() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 h-full w-full" />;
+  return (
+    <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 h-full w-full" />
+  );
 }
