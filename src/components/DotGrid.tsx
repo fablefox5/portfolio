@@ -34,10 +34,15 @@ const LIGHTS: Record<Position, Light[]> = {
     { ax: 0.2, ay: 0.3, sx: [0.071, 0.031], sy: [0.057, 0.023], px: [0.3, 2.1], py: [1.2, 4.0] },
     { ax: 0.24, ay: 0.32, sx: [0.049, 0.027], sy: [0.063, 0.037], px: [2.6, 0.7], py: [4.1, 1.9] },
   ],
-  bottom: [{ ax: 0.22, ay: 0.22, sx: [0.053, 0.029], sy: [0.061, 0.019], px: [4.2, 3.3], py: [0.4, 2.8] }],
+  bottom: [
+    { ax: 0.22, ay: 0.22, sx: [0.053, 0.029], sy: [0.061, 0.019], px: [4.2, 3.3], py: [0.4, 2.8] },
+    { ax: 0.26, ay: 0.2, sx: [0.043, 0.033], sy: [0.051, 0.027], px: [1.1, 5.0], py: [3.3, 0.9] },
+  ],
 };
 
 const FRAME_MS = 1000 / 30;
+/** Multiplier on the light paths' speeds: each light crosses its area in roughly 20-30s. */
+const SPEED = 2.6;
 
 const VERTEX = /* glsl */ `
 attribute vec2 position;
@@ -66,16 +71,16 @@ void main() {
     vec3 l = uLights[i];
     if (l.z > 0.0) {
       vec2 v = (centre - l.xy) / l.z;
-      g += exp(-dot(v, v) * 2.2);
+      g += exp(-dot(v, v) * 1.6);
     }
   }
   g = clamp(g, 0.0, 1.0);
 
-  float r = 1.0 + 0.45 * g;
+  float r = 1.0 + 0.9 * g;
   float dotA = clamp((r + 0.6 - d) / 0.6, 0.0, 1.0);
-  float halo = g * 0.22 * exp(-d * d / 7.0);
+  float halo = g * 0.5 * exp(-d * d / 14.0);
   float a = clamp(dotA + halo, 0.0, 1.0);
-  vec3 col = mix(uDot, uGlow, smoothstep(0.0, 1.0, g) * 0.9);
+  vec3 col = mix(uDot, uGlow, smoothstep(0.0, 0.85, g));
   gl_FragColor = vec4(col * a, a);
 }
 `;
@@ -150,7 +155,7 @@ export function DotGrid({ position }: { position: Position }) {
       const lights = LIGHTS[position];
       let t = 0;
       const draw = () => {
-        const radius = Math.max(120, Math.min(220, Math.min(width, height) * 0.3));
+        const radius = Math.max(150, Math.min(280, Math.min(width, height) * 0.36));
         const values = [0, 0, 0, 0, 0, 0];
         lights.forEach((l, i) => {
           const x =
@@ -169,7 +174,7 @@ export function DotGrid({ position }: { position: Position }) {
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
         if (now - last < FRAME_MS) return;
-        t += Math.min(now - last, 100) / 1000;
+        t += (SPEED * Math.min(now - last, 100)) / 1000;
         last = now;
         draw();
       };
