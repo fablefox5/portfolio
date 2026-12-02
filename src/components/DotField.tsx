@@ -74,15 +74,15 @@ void main() {
   float m = mask(centre);
   float g = smoothstep(0.7, 1.15, field(centre));
   // Orbs light dots everywhere, but most where the grid is already strong.
-  float lit = g * (0.1 + 0.9 * m * m);
+  float lit = g * (0.14 + 0.86 * m * m);
 
   // Towards the middle, dots also get softer edges, like a slight blur.
   float soft = 0.6 + 1.2 * (1.0 - m);
-  float r = 1.0 + 0.6 * lit;
+  float r = 1.0 + 0.75 * lit;
   float dotA = clamp((r + soft - d) / soft, 0.0, 1.0);
-  float halo = lit * 0.3 * exp(-d * d / 12.0);
+  float halo = lit * 0.4 * exp(-d * d / 12.0);
   float a = clamp(dotA * clamp(m + 0.7 * lit, 0.0, 1.0) + halo, 0.0, 1.0);
-  vec3 col = mix(uDot, uGlow, 0.85 * g * (0.3 + 0.7 * m));
+  vec3 col = mix(uDot, uGlow, 0.95 * g * (0.4 + 0.6 * m));
 
   // Faint body: brightest in the middle of each orb, like light through wax.
   float f = field(p);
@@ -135,7 +135,7 @@ export function DotField() {
       const root = document.documentElement;
       const grid = parseFloat(getComputedStyle(root).getPropertyValue("--space-6")) || 24;
       // Orb bodies: a touch stronger on the light theme, where the accent is darker.
-      const fillFor = () => (root.dataset.theme === "light" ? 0.06 : 0.05);
+      const fillFor = () => (root.dataset.theme === "light" ? 0.075 : 0.065);
       const program = new Program(gl, {
         vertex: VERTEX,
         fragment: FRAGMENT,
