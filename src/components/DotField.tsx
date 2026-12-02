@@ -4,29 +4,23 @@ import { useEffect, useRef } from "react";
 
 /**
  * The page background: a dot grid behind the whole site, fixed to the viewport.
- * A mask fades it so the dots show strongly in the top right and bottom left
- * and only faintly everywhere else.
+ * A radial mask keeps it dimmest in the middle, where the content sits, and
+ * fades it up gradually towards the edges of the screen.
  *
  * With JavaScript and WebGL, a small shader draws the grid and its mask, plus a
  * few lava-lamp orbs that drift and bounce around the screen, swell and shrink,
  * and merge where they meet. Dots inside an orb grow and turn the accent colour
- * over a faint glow of the orb itself, strongest where the mask is strong.
+ * over a faint glow of the orb itself, muted and softened towards the middle.
  * Reduced motion, no WebGL or no JavaScript keep the plain masked CSS dots.
  */
 
 /**
- * The mask, as fractions of the viewport. Each area fades linearly from its
- * centre to `fade` of its radii (the same as the CSS radial-gradients in
- * globals.css); `floor` is how visible the grid is everywhere else.
+ * The mask: dimmest in the middle of the screen, where the content sits, and
+ * fading up gradually towards the sides. Distances are measured from the
+ * centre, with 1.0 at the middle of the left and right edges (vertical distance
+ * counts about half as much); `floor` is how visible the grid is at the centre.
  */
-const MASK = {
-  areas: [
-    { cx: 0.82, cy: 0.28, rx: 0.55, ry: 0.65 },
-    { cx: 0.12, cy: 0.85, rx: 0.5, ry: 0.6 },
-  ],
-  fade: 0.72,
-  floor: 0.14,
-};
+const MASK = { inner: 0.4, outer: 1.1, floor: 0.07 };
 
 /** Orb sizes relative to the base radius; small screens use the first three. */
 const ORB_SIZES = [1.15, 0.8, 1.0, 0.7, 0.9];
@@ -46,9 +40,7 @@ uniform float uGrid;     // grid spacing in CSS px
 uniform vec3 uDot;       // --pattern
 uniform vec3 uGlow;      // --accent
 uniform float uFill;     // opacity of the orb bodies
-uniform vec4 uAreas[2];  // mask areas: centre and radii, as fractions of the viewport
-uniform float uFade;
-uniform float uFloor;
+uniform vec3 uMask;      // inner and outer fade distances, floor
 uniform vec3 uOrbs[${MAX_ORBS}]; // xy in CSS px, z = radius (0 = off)
 
 // Metaball field: 1.0 on a lone orb's edge, higher inside and where orbs merge.
@@ -65,14 +57,10 @@ float field(vec2 q) {
 }
 
 float mask(vec2 q) {
-  vec2 uv = q / uSize;
-  float keep = 1.0 - uFloor;
-  for (int i = 0; i < 2; i++) {
-    vec4 a = uAreas[i];
-    float t = length((uv - a.xy) / a.zw);
-    keep *= 1.0 - clamp(1.0 - t / uFade, 0.0, 1.0);
-  }
-  return 1.0 - keep;
+  // Mostly horizontal: the content column runs the full height of the page.
+  vec2 c = (q / uSize - 0.5) * 2.0;
+  float t = length(vec2(c.x, c.y * 0.55));
+  return mix(uMask.z, 1.0, smoothstep(uMask.x, uMask.y, t));
 }
 
 void main() {
@@ -86,17 +74,19 @@ void main() {
   float m = mask(centre);
   float g = smoothstep(0.7, 1.15, field(centre));
   // Orbs light dots everywhere, but most where the grid is already strong.
-  float lit = g * (0.35 + 0.65 * m);
+  float lit = g * (0.1 + 0.9 * m * m);
 
-  float r = 1.0 + 0.9 * lit;
-  float dotA = clamp((r + 0.6 - d) / 0.6, 0.0, 1.0);
-  float halo = lit * 0.5 * exp(-d * d / 14.0);
-  float a = clamp(dotA * clamp(m + lit, 0.0, 1.0) + halo, 0.0, 1.0);
-  vec3 col = mix(uDot, uGlow, g);
+  // Towards the middle, dots also get softer edges, like a slight blur.
+  float soft = 0.6 + 1.2 * (1.0 - m);
+  float r = 1.0 + 0.6 * lit;
+  float dotA = clamp((r + soft - d) / soft, 0.0, 1.0);
+  float halo = lit * 0.3 * exp(-d * d / 12.0);
+  float a = clamp(dotA * clamp(m + 0.7 * lit, 0.0, 1.0) + halo, 0.0, 1.0);
+  vec3 col = mix(uDot, uGlow, 0.85 * g * (0.3 + 0.7 * m));
 
   // Faint body: brightest in the middle of each orb, like light through wax.
   float f = field(p);
-  float body = uFill * (0.5 + 0.5 * mask(p)) * smoothstep(0.7, 1.1, f) * (0.55 + 0.45 * smoothstep(1.0, 3.0, f));
+  float body = uFill * mask(p) * smoothstep(0.7, 1.1, f) * (0.55 + 0.45 * smoothstep(1.0, 3.0, f));
 
   gl_FragColor = vec4(col * a + uGlow * body * (1.0 - a), a + body * (1.0 - a));
 }
@@ -145,7 +135,7 @@ export function DotField() {
       const root = document.documentElement;
       const grid = parseFloat(getComputedStyle(root).getPropertyValue("--space-6")) || 24;
       // Orb bodies: a touch stronger on the light theme, where the accent is darker.
-      const fillFor = () => (root.dataset.theme === "light" ? 0.09 : 0.08);
+      const fillFor = () => (root.dataset.theme === "light" ? 0.06 : 0.05);
       const program = new Program(gl, {
         vertex: VERTEX,
         fragment: FRAGMENT,
@@ -157,9 +147,7 @@ export function DotField() {
           uDot: { value: cssColor("--pattern", [0.35, 0.31, 0.27]) },
           uGlow: { value: cssColor("--accent", [0.92, 0.6, 0.37]) },
           uFill: { value: fillFor() },
-          uAreas: { value: MASK.areas.flatMap((a) => [a.cx, a.cy, a.rx, a.ry]) },
-          uFade: { value: MASK.fade },
-          uFloor: { value: MASK.floor },
+          uMask: { value: [MASK.inner, MASK.outer, MASK.floor] },
           uOrbs: { value: new Array(MAX_ORBS * 3).fill(0) },
         },
       });
@@ -174,7 +162,7 @@ export function DotField() {
         const count = width < 720 ? 3 : MAX_ORBS;
         orbs = ORB_SIZES.slice(0, count).map((size, i) => {
           const angle = Math.random() * Math.PI * 2;
-          const speed = 32 + Math.random() * 16; // CSS px per second
+          const speed = 18 + Math.random() * 10; // CSS px per second
           return {
             x: width * (0.15 + 0.7 * Math.random()),
             y: height * (0.15 + 0.7 * Math.random()),
@@ -206,7 +194,7 @@ export function DotField() {
           o.vx += Math.sin(t * 0.3 + o.phase) * 4 * dt;
           o.vy += Math.cos(t * 0.23 + o.phase * 1.3) * 4 * dt;
           const speed = Math.hypot(o.vx, o.vy);
-          const target = 40;
+          const target = 24;
           o.vx *= 1 + (target / Math.max(speed, 1) - 1) * 0.02;
           o.vy *= 1 + (target / Math.max(speed, 1) - 1) * 0.02;
           o.x += o.vx * dt;
