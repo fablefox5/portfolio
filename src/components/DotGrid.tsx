@@ -7,9 +7,9 @@ import { useEffect, useRef } from "react";
  * the bottom left. The CSS mask (globals.css) fades it out at the edges.
  *
  * With JavaScript and WebGL, a small shader redraws the same grid inside the
- * same mask and adds a few invisible lights that drift slowly through it: dots
- * near a light brighten towards the accent colour and fade back as it passes.
- * Because the canvas sits inside the masked element, the glow fades out exactly
+ * same mask and adds slow lava-lamp blobs that rise, fall and merge: dots inside
+ * a blob grow and turn the accent colour, over a faint glow of the blob itself.
+ * Because the canvas sits inside the masked element, everything fades out exactly
  * where the dots do. Reduced motion, no WebGL or no JavaScript keep the plain
  * CSS dots.
  */
@@ -19,30 +19,41 @@ type Position = "top" | "bottom";
 /** Where each grid's mask is centred (fractions of the element), matching globals.css. */
 const MASK_CENTRE: Record<Position, [number, number]> = { top: [0.82, 0.28], bottom: [0.12, 0.85] };
 
-/** Light paths: travel range (fractions of the element), angular speeds (rad/s) and phases. */
-type Light = {
+/**
+ * Lava-lamp blobs. Each one bobs up and down through the dotted area with a slow
+ * sideways sway and gently swells and shrinks; where two meet they merge into
+ * one shape (metaballs). Ranges are fractions of the element, speeds in rad/s.
+ */
+type Blob = {
   ax: number;
   ay: number;
-  sx: [number, number];
-  sy: [number, number];
-  px: [number, number];
-  py: [number, number];
+  sx: number;
+  sy: number;
+  px: number;
+  py: number;
+  /** Size relative to the base radius. */
+  size: number;
+  /** Swell speed (rad/s) and phase. */
+  ss: number;
+  ps: number;
 };
 
-const LIGHTS: Record<Position, Light[]> = {
+const BLOBS: Record<Position, Blob[]> = {
   top: [
-    { ax: 0.2, ay: 0.3, sx: [0.071, 0.031], sy: [0.057, 0.023], px: [0.3, 2.1], py: [1.2, 4.0] },
-    { ax: 0.24, ay: 0.32, sx: [0.049, 0.027], sy: [0.063, 0.037], px: [2.6, 0.7], py: [4.1, 1.9] },
+    { ax: 0.16, ay: 0.38, sx: 0.09, sy: 0.13, px: 0.3, py: 1.2, size: 1.15, ss: 0.21, ps: 0.0 },
+    { ax: 0.22, ay: 0.34, sx: 0.07, sy: 0.17, px: 2.6, py: 4.1, size: 0.85, ss: 0.17, ps: 1.7 },
+    { ax: 0.2, ay: 0.4, sx: 0.11, sy: 0.11, px: 4.4, py: 2.6, size: 1.0, ss: 0.23, ps: 3.1 },
+    { ax: 0.25, ay: 0.32, sx: 0.05, sy: 0.15, px: 1.4, py: 5.3, size: 0.7, ss: 0.19, ps: 4.6 },
   ],
   bottom: [
-    { ax: 0.22, ay: 0.22, sx: [0.053, 0.029], sy: [0.061, 0.019], px: [4.2, 3.3], py: [0.4, 2.8] },
-    { ax: 0.26, ay: 0.2, sx: [0.043, 0.033], sy: [0.051, 0.027], px: [1.1, 5.0], py: [3.3, 0.9] },
+    { ax: 0.18, ay: 0.32, sx: 0.08, sy: 0.14, px: 4.2, py: 0.4, size: 1.05, ss: 0.2, ps: 0.8 },
+    { ax: 0.22, ay: 0.3, sx: 0.06, sy: 0.12, px: 1.1, py: 3.3, size: 0.85, ss: 0.18, ps: 2.4 },
+    { ax: 0.2, ay: 0.32, sx: 0.1, sy: 0.16, px: 2.9, py: 5.0, size: 0.7, ss: 0.22, ps: 4.0 },
   ],
 };
 
+const MAX_BLOBS = 4;
 const FRAME_MS = 1000 / 30;
-/** Multiplier on the light paths' speeds: each light crosses its area in roughly 20-30s. */
-const SPEED = 2.6;
 
 const VERTEX = /* glsl */ `
 attribute vec2 position;
@@ -56,7 +67,21 @@ uniform float uDpr;
 uniform float uGrid;     // grid spacing in CSS px
 uniform vec3 uDot;       // --pattern
 uniform vec3 uGlow;      // --accent
-uniform vec3 uLights[2]; // xy in CSS px, z = radius (0 = off)
+uniform float uFill;     // opacity of the blob bodies
+uniform vec3 uBlobs[${MAX_BLOBS}]; // xy in CSS px, z = radius (0 = off)
+
+// Metaball field: 1.0 on a lone blob's edge, higher inside and where blobs merge.
+float field(vec2 q) {
+  float f = 0.0;
+  for (int i = 0; i < ${MAX_BLOBS}; i++) {
+    vec3 b = uBlobs[i];
+    if (b.z > 0.0) {
+      vec2 v = q - b.xy;
+      f += (b.z * b.z) / (dot(v, v) + 1.0);
+    }
+  }
+  return f;
+}
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uDpr * uSize.y - gl_FragCoord.y) / uDpr;
@@ -66,22 +91,22 @@ void main() {
   vec2 centre = p - cell;
   float d = length(cell);
 
-  float g = 0.0;
-  for (int i = 0; i < 2; i++) {
-    vec3 l = uLights[i];
-    if (l.z > 0.0) {
-      vec2 v = (centre - l.xy) / l.z;
-      g += exp(-dot(v, v) * 1.6);
-    }
-  }
-  g = clamp(g, 0.0, 1.0);
+  // Dots inside a blob light up; a soft rim lets them fade in and out as blobs pass.
+  float g = smoothstep(0.7, 1.15, field(centre));
 
   float r = 1.0 + 0.9 * g;
   float dotA = clamp((r + 0.6 - d) / 0.6, 0.0, 1.0);
   float halo = g * 0.5 * exp(-d * d / 14.0);
   float a = clamp(dotA + halo, 0.0, 1.0);
-  vec3 col = mix(uDot, uGlow, smoothstep(0.0, 0.85, g));
-  gl_FragColor = vec4(col * a, a);
+  vec3 col = mix(uDot, uGlow, g);
+
+  // Faint body: brightest in the middle of each blob, like light through wax.
+  float f = field(p);
+  float body = uFill * smoothstep(0.7, 1.1, f) * (0.55 + 0.45 * smoothstep(1.0, 3.0, f));
+
+  vec3 outCol = col * a + uGlow * body * (1.0 - a);
+  float outA = a + body * (1.0 - a);
+  gl_FragColor = vec4(outCol, outA);
 }
 `;
 
@@ -123,6 +148,8 @@ export function DotGrid({ position }: { position: Position }) {
       const gl = renderer.gl;
       gl.clearColor(0, 0, 0, 0);
 
+      // Blob bodies: a touch stronger on the light theme, where the accent is darker.
+      const fillFor = () => (document.documentElement.dataset.theme === "light" ? 0.09 : 0.08);
       const grid = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--space-6")) || 24;
       const program = new Program(gl, {
         vertex: VERTEX,
@@ -134,7 +161,8 @@ export function DotGrid({ position }: { position: Position }) {
           uGrid: { value: grid },
           uDot: { value: cssColor("--pattern", [0.35, 0.31, 0.27]) },
           uGlow: { value: cssColor("--accent", [0.92, 0.6, 0.37]) },
-          uLights: { value: [0, 0, 0, 0, 0, 0] },
+          uFill: { value: 0.06 },
+          uBlobs: { value: new Array(MAX_BLOBS * 3).fill(0) },
         },
       });
       const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
@@ -152,19 +180,18 @@ export function DotGrid({ position }: { position: Position }) {
       };
 
       const [mx, my] = MASK_CENTRE[position];
-      const lights = LIGHTS[position];
+      const blobs = BLOBS[position];
       let t = 0;
       const draw = () => {
-        const radius = Math.max(150, Math.min(280, Math.min(width, height) * 0.36));
-        const values = [0, 0, 0, 0, 0, 0];
-        lights.forEach((l, i) => {
-          const x =
-            mx + l.ax * (0.7 * Math.sin(t * l.sx[0] + l.px[0]) + 0.3 * Math.sin(t * l.sx[1] + l.px[1]));
-          const y =
-            my + l.ay * (0.7 * Math.sin(t * l.sy[0] + l.py[0]) + 0.3 * Math.sin(t * l.sy[1] + l.py[1]));
+        const base = Math.max(40, Math.min(85, Math.min(width, height) * 0.095));
+        const values = new Array(MAX_BLOBS * 3).fill(0);
+        blobs.forEach((b, i) => {
+          const x = mx + b.ax * Math.sin(t * b.sx + b.px);
+          const y = my + b.ay * Math.sin(t * b.sy + b.py);
+          const radius = base * b.size * (1 + 0.15 * Math.sin(t * b.ss + b.ps));
           values.splice(i * 3, 3, x * width, y * height, radius);
         });
-        program.uniforms.uLights.value = values;
+        program.uniforms.uBlobs.value = values;
         renderer.render({ scene: mesh });
       };
 
@@ -174,7 +201,7 @@ export function DotGrid({ position }: { position: Position }) {
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
         if (now - last < FRAME_MS) return;
-        t += (SPEED * Math.min(now - last, 100)) / 1000;
+        t += Math.min(now - last, 100) / 1000;
         last = now;
         draw();
       };
@@ -189,10 +216,12 @@ export function DotGrid({ position }: { position: Position }) {
       const onTheme = () => {
         program.uniforms.uDot.value = cssColor("--pattern", [0.35, 0.31, 0.27]);
         program.uniforms.uGlow.value = cssColor("--accent", [0.92, 0.6, 0.37]);
+        program.uniforms.uFill.value = fillFor();
         draw();
       };
 
       resize();
+      program.uniforms.uFill.value = fillFor();
       t = 20 + Math.random() * 60;
       draw();
       host.dataset.glow = "";
