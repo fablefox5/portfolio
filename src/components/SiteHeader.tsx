@@ -58,6 +58,7 @@ export function SiteHeader({ showArticles }: { showArticles: boolean }) {
 
   return (
     <header
+      style={{ viewTransitionName: "site-header" }}
       className={`sticky top-0 z-(--z-header) border-b bg-bg transition-[border-color,box-shadow] duration-base ease-out ${
         scrolled ? "border-line shadow-sm" : "border-transparent"
       }`}
@@ -99,10 +100,10 @@ export function SiteHeader({ showArticles }: { showArticles: boolean }) {
               )}
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 top-(--nav-height) z-(--z-menu) bg-overlay md:hidden" />
+              <Dialog.Overlay className="fixed inset-0 top-(--nav-height) z-(--z-menu) bg-overlay data-[state=closed]:animate-[fade_var(--duration-fast)_var(--ease-in-out)_reverse_both] data-[state=open]:animate-[fade_var(--duration-base)_var(--ease-out)] md:hidden" />
               <Dialog.Content
                 aria-describedby={undefined}
-                className="fixed inset-x-4 top-[calc(var(--nav-height)+var(--space-2))] z-(--z-menu) animate-[enter_var(--duration-base)_var(--ease-out)] rounded-lg border border-line bg-surface-raised p-2 shadow-md md:hidden"
+                className="fixed inset-x-4 top-[calc(var(--nav-height)+var(--space-2))] z-(--z-menu) rounded-lg border border-line bg-surface-raised p-2 shadow-md data-[state=closed]:animate-[enter_var(--duration-fast)_var(--ease-in-out)_reverse_both] data-[state=open]:animate-[enter_var(--duration-base)_var(--ease-out)] md:hidden"
               >
                 <Dialog.Title className="sr-only">Menu</Dialog.Title>
                 <nav aria-label="Main">

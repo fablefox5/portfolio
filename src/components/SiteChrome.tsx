@@ -4,6 +4,7 @@ import "../app/globals.css";
 import { ConsoleGreeting } from "./ConsoleGreeting";
 import { DotGrid } from "./DotGrid";
 import { Footer } from "./Footer";
+import { NavigationMarker } from "./NavigationMarker";
 import { SiteHeader } from "./SiteHeader";
 import { ThemeProvider } from "./ThemeProvider";
 
@@ -28,6 +29,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
         <DotGrid position="bottom" />
       </div>
       <ConsoleGreeting />
+      <NavigationMarker />
     </ThemeProvider>
   );
 }
