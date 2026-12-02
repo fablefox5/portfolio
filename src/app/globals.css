@@ -305,20 +305,19 @@ button:hover > .nudge-down {
   transform: translateY(2px);
 }
 
-/* Background dot grid */
-.dot-grid {
+/* Background dot grid: covers the viewport behind the whole page, strong in the
+   top right and bottom left and faint elsewhere. Keep the mask in sync with MASK
+   in DotField.tsx, whose shader replaces this layer when it runs. */
+.dot-field-css {
   background-image: radial-gradient(circle, var(--pattern) 1px, transparent 1.6px);
   background-size: var(--space-6) var(--space-6);
+  mask-image:
+    radial-gradient(ellipse 55% 65% at 82% 28%, #000 0%, transparent 72%),
+    radial-gradient(ellipse 50% 60% at 12% 85%, #000 0%, transparent 72%),
+    linear-gradient(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.14));
 }
-.dot-grid[data-glow] {
-  /* The shader canvas inside draws the dots instead (see DotGrid). */
-  background-image: none;
-}
-.dot-grid-top {
-  mask-image: radial-gradient(ellipse 55% 65% at 82% 28%, #000 0%, transparent 72%);
-}
-.dot-grid-bottom {
-  mask-image: radial-gradient(ellipse 50% 60% at 12% 85%, #000 0%, transparent 72%);
+.dot-field[data-glow] > .dot-field-css {
+  display: none;
 }
 
 /* Theme crossfade */
