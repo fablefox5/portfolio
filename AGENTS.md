@@ -14,3 +14,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Style with token-backed Tailwind classes only (`bg-surface`, `text-ink-muted`, `text-title-sm`, `md:`). No arbitrary colors, no Tailwind default palette.
 - Content lives in `src/content/`; `skills.ts` is the single source for technology tags.
 - Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run test:e2e` before opening a PR.
+- Articles are Markdown in `content/articles/`, edited with Keystatic (`keystatic.config.ts`, `/keystatic`). Articles and the Articles nav link stay hidden until one is published.

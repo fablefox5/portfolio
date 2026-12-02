@@ -67,3 +67,25 @@ test("nothing scrolls horizontally at 320px", async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test.describe("articles stay hidden until one is published", () => {
+  // The only article in the repo is the sample draft.
+  test("no Articles link in the nav", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('header a[href="/articles"]')).toHaveCount(0);
+  });
+
+  test("the articles list returns 404", async ({ page }) => {
+    const response = await page.goto("/articles");
+    expect(response?.status()).toBe(404);
+  });
+
+  test("a draft's page shows the not-found page, not the draft", async ({ page }) => {
+    // Unknown article URLs stream the not-found page (with noindex); the 404 status
+    // applies from the second visit, once it's cached. The draft never renders.
+    await page.goto("/articles/organizing-playwright-tests-with-tags");
+    await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    await expect(page.getByText("Organizing Playwright tests with tags")).toHaveCount(0);
+  });
+});

@@ -7,7 +7,6 @@ import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { site } from "@/content/site";
-import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -50,6 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body>
+        {/* The site's header, footer and styles come from SiteChrome, so the editor at /keystatic stays clean. */}
+        {children}
         <ThemeProvider>
           <a
             href="#main"
