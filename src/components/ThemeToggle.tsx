@@ -26,7 +26,11 @@ export function ThemeToggle() {
       setTheme(next);
       return;
     }
-    document.startViewTransition(() => flushSync(() => setTheme(next)));
+    // Marks this transition as a theme switch, so CSS crossfades the whole page for it only.
+    const root = document.documentElement;
+    root.dataset.themeSwitching = "";
+    const transition = document.startViewTransition(() => flushSync(() => setTheme(next)));
+    transition.finished.finally(() => delete root.dataset.themeSwitching);
   }
 
   const icon = "col-start-1 row-start-1 transition-[opacity,rotate,scale] duration-base ease-out";
