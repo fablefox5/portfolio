@@ -113,15 +113,13 @@ function markdocConfig(hl: Highlighter): Config {
   };
 }
 
-async function load(slug: string): Promise<Article | null> {
-  // Only read slugs that exist, so a crafted URL can't point the reader elsewhere.
+/** Reads one entry from disk. Only slugs that exist are read, so a crafted URL can't point the reader elsewhere. */
+async function readEntry(slug: string) {
   if (!(await reader.collections.articles.list()).includes(slug)) return null;
   const entry = await reader.collections.articles.read(slug);
   if (!entry) return null;
-  const { node } = await entry.content();
-  const ast = node as unknown as Node;
-  const body = Markdoc.transform(ast, markdocConfig(await getHighlighter()));
-  return {
+  const ast = (await entry.content()).node as unknown as Node;
+  const summary: ArticleSummary = {
     slug,
     title: entry.title,
     summary: entry.summary,
@@ -129,9 +127,17 @@ async function load(slug: string): Promise<Article | null> {
     tags: entry.tags.filter(Boolean),
     published: entry.published,
     readingMinutes: readingMinutes(Markdoc.format(ast)),
-    // Round-trip to plain JSON so the result can be cached (Markdoc tags are class instances).
-    body: JSON.parse(JSON.stringify(body)),
   };
+  return { summary, ast };
+}
+
+/** The full article, with its body rendered and code highlighted. */
+async function load(slug: string): Promise<Article | null> {
+  const read = await readEntry(slug);
+  if (!read) return null;
+  const body = Markdoc.transform(read.ast, markdocConfig(await getHighlighter()));
+  // Round-trip to plain JSON so the result can be cached (Markdoc tags are class instances).
+  return { ...read.summary, body: JSON.parse(JSON.stringify(body)) };
 }
 
 /** Every article the site can show, newest first. Drafts only under `npm run dev`. */
@@ -143,16 +149,12 @@ async function listArticles(tick: number): Promise<ArticleSummary[]> {
   "use cache";
   cacheLife("max");
   void tick; // Only part of the cache key.
+  // The list only needs front matter and reading time, so bodies aren't rendered or highlighted here.
   const slugs = await reader.collections.articles.list();
-  const all = (await Promise.all(slugs.map(load))).filter((a): a is Article => a !== null);
+  const all = (await Promise.all(slugs.map(readEntry))).flatMap((r) => (r ? [r.summary] : []));
   return all
     .filter((a) => a.published || showDrafts)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .map((a) => {
-      const summary: ArticleSummary & { body?: unknown } = { ...a };
-      delete summary.body;
-      return summary;
-    });
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 /** Published articles only, whatever the environment. Drives the nav link and the home strip. */

@@ -258,6 +258,10 @@
 .hero-in > :nth-child(n + 5) {
   animation-delay: 240ms;
 }
+/* After a client-side navigation, the page transition already eases the page in. */
+html[data-navigated] .hero-in > * {
+  animation: none;
+}
 
 /*
  * Section reveal. Content is visible in the HTML; it is only hidden once
@@ -273,6 +277,11 @@
 [data-reveal][data-in] > :not([data-stagger]),
 [data-reveal][data-in] [data-stagger] > * {
   animation: rise var(--duration-slow) var(--ease-out) both;
+}
+/* Once played, a section stays put: it doesn't replay when its page is shown again. */
+[data-reveal][data-played] > :not([data-stagger]),
+[data-reveal][data-played] [data-stagger] > * {
+  animation: none;
 }
 [data-reveal][data-in] > :nth-child(2),
 [data-reveal][data-in] [data-stagger] > :nth-child(2) {
@@ -318,11 +327,59 @@ button:hover > .nudge-down {
   display: none;
 }
 
-/* Theme crossfade */
+/*
+ * View transitions. The page itself (root) doesn't animate on navigation, so the header
+ * and background stay put; only the page content (PageTransition) moves. The theme
+ * switch crossfades the whole page instead (ThemeToggle sets data-theme-switching).
+ */
+::view-transition {
+  /* Clicks during a transition reach the live page instead of the overlay. */
+  pointer-events: none;
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--duration-base);
-  animation-timing-function: var(--ease-out);
+  animation: none;
+}
+html[data-theme-switching]::view-transition-old(root),
+html[data-theme-switching]::view-transition-new(root) {
+  animation: var(--duration-slow) var(--ease-in-out) both fade;
+}
+html[data-theme-switching]::view-transition-old(root) {
+  animation-direction: reverse;
+}
+
+/* The sticky header stays put above the moving page content. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 1;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Page transitions: the old page fades out fast, the new one rises in as it fades. */
+::view-transition-group(.page-enter),
+::view-transition-group(.page-exit) {
+  animation: none;
+}
+::view-transition-old(.page-exit) {
+  animation: var(--duration-instant) var(--ease-in-out) both fade reverse;
+}
+::view-transition-new(.page-enter) {
+  animation: var(--duration-base) var(--ease-out) 60ms both rise-sm;
+}
+@keyframes rise-sm {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -349,9 +406,10 @@ button:hover > .nudge-down {
   button:hover > .nudge-down {
     transform: none;
   }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
   }
 }
 

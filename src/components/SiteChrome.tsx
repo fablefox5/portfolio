@@ -4,6 +4,7 @@ import "../app/globals.css";
 import { ConsoleGreeting } from "./ConsoleGreeting";
 import { DotField } from "./DotField";
 import { Footer } from "./Footer";
+import { NavigationMarker } from "./NavigationMarker";
 import { SiteHeader } from "./SiteHeader";
 import { ThemeProvider } from "./ThemeProvider";
 
@@ -27,6 +28,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
         </div>
       </div>
       <ConsoleGreeting />
+      <NavigationMarker />
     </ThemeProvider>
   );
 }
