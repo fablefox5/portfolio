@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { getPublishedArticles } from "@/lib/articles";
 import "../app/globals.css";
 import { ConsoleGreeting } from "./ConsoleGreeting";
-import { DotGrid } from "./DotGrid";
+import { DotField } from "./DotField";
 import { Footer } from "./Footer";
 import { SiteHeader } from "./SiteHeader";
 import { ThemeProvider } from "./ThemeProvider";
@@ -19,13 +19,12 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <div className="relative min-h-screen overflow-x-clip">
-        <DotGrid position="top" />
+        <DotField />
         <SiteHeader showArticles={hasArticles} />
         <div className="relative z-1">{children}</div>
         <div className="relative z-1">
           <Footer />
         </div>
-        <DotGrid position="bottom" />
       </div>
       <ConsoleGreeting />
     </ThemeProvider>
