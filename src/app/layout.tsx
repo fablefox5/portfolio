@@ -1,11 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { ConsoleGreeting } from "@/components/ConsoleGreeting";
-import { DotField } from "@/components/DotField";
-import { Footer } from "@/components/Footer";
-import { SiteHeader } from "@/components/SiteHeader";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import { site } from "@/content/site";
 
 const inter = Inter({
@@ -43,7 +38,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      // Smooth scrolling is for in-page links; route changes jump straight to the top.
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Lets CSS hide content for the reveal only once JavaScript is running. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
@@ -51,23 +52,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* The site's header, footer and styles come from SiteChrome, so the editor at /keystatic stays clean. */}
         {children}
-        <ThemeProvider>
-          <a
-            href="#main"
-            className="absolute -top-25 left-4 z-(--z-menu) rounded-md bg-accent px-4 py-2 text-label text-on-accent no-underline focus:top-2 focus:text-on-accent"
-          >
-            Skip to content
-          </a>
-          <div className="relative min-h-screen overflow-x-clip">
-            <DotField />
-            <SiteHeader />
-            <div className="relative z-1">{children}</div>
-            <div className="relative z-1">
-              <Footer />
-            </div>
-          </div>
-          <ConsoleGreeting />
-        </ThemeProvider>
         <Analytics />
       </body>
     </html>
