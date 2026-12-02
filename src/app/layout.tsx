@@ -2,7 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ConsoleGreeting } from "@/components/ConsoleGreeting";
-import { DotGrid } from "@/components/DotGrid";
+import { DotField } from "@/components/DotField";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -58,13 +58,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Skip to content
           </a>
           <div className="relative min-h-screen overflow-x-clip">
-            <DotGrid position="top" />
+            <DotField />
             <SiteHeader />
             <div className="relative z-1">{children}</div>
             <div className="relative z-1">
               <Footer />
             </div>
-            <DotGrid position="bottom" />
           </div>
           <ConsoleGreeting />
         </ThemeProvider>
